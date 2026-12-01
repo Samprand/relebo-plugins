@@ -48,7 +48,7 @@ TOOLS = [
             "and source (the file or the command) for what you observed. forget retires, by "
             "number, the memories the person takes back, and corrects with text says one "
             "better; both need quote. undo takes back, by number, what you kept in this "
-            "session. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
+            "session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects; risk (1 to 5) for a guard; title names it; state says where a piece of work stands, and with corrects moves it. kind ban is what is never done. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
             "was kept."
         ),
         "inputSchema": {
@@ -58,7 +58,37 @@ TOOLS = [
                 "text": {"type": "string"},
                 "kind": {
                     "type": "string",
-                    "enum": ["work", "fact", "preference", "convention", "guard", "observed"],
+                    "enum": [
+                        "work",
+                        "fact",
+                        "preference",
+                        "convention",
+                        "guard",
+                        "ban",
+                        "observed",
+                    ],
+                },
+                "place": {
+                    "type": "string",
+                    "description": "the known place it belongs to, by name, when it is not "
+                    "the one this session stands in",
+                },
+                "scope": {
+                    "type": "string",
+                    "enum": ["everywhere"],
+                    "description": "only when the person said it holds in all their projects",
+                },
+                "risk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "description": "for a guard: how much is lost if it is skipped",
+                },
+                "title": {"type": "string", "description": "a short name for the memory"},
+                "state": {
+                    "type": "string",
+                    "enum": ["idea", "planned", "doing", "on_hold", "holds", "for_now", "done"],
+                    "description": "where a piece of work stands; with corrects, moves it",
                 },
                 "forget": {
                     "type": "array",
@@ -152,13 +182,26 @@ def call(name: str, arguments: dict, cwd: str) -> str:
         if not session:
             return NO_SESSION
         body = {"origin_id": session}
-        for key in ("label", "text", "kind", "said", "quote", "source"):
+        for key in (
+            "label",
+            "text",
+            "kind",
+            "said",
+            "quote",
+            "source",
+            "place",
+            "scope",
+            "title",
+            "state",
+        ):
             if arguments.get(key):
                 body[key] = str(arguments[key])
         for key in ("undo", "forget"):
             body[key] = [int(i) for i in arguments.get(key) or []]
         if arguments.get("corrects") is not None:
             body["corrects"] = int(arguments["corrects"])
+        if arguments.get("risk"):
+            body["risk"] = int(arguments["risk"])
         for key in ("confirmed", "drop"):
             if arguments.get(key):
                 body[key] = True

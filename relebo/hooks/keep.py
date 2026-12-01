@@ -10,11 +10,15 @@ guardar; si va a fallar, que el agente se entere»).
         [--said "<their words>"]       the person's choice (whose, where)
         [--place NAME --what "<what it is>" --repo owner/name]…   a place, repeated
         [--chain "bigger > smaller > smallest"]
-    python3 keep.py --session <id> --text "<what you decide to keep>" --kind fact|work|preference|convention|guard|observed
+    python3 keep.py --session <id> --text "<what you decide to keep>" --kind fact|work|preference|convention|guard|ban|observed
         [--quote "<the person's own words>"]   for everything but what you observed
         [--source "<file or command>"]         for what you observed
+        [--in "<known place>"]                 the place it belongs to, when not this one
+        [--everywhere]                         the person said it holds in all their projects
+        [--risk 1..5]                          for a guard
+        [--title "<short name>"] [--state idea|planned|doing|on_hold|holds|for_now|done]
     python3 keep.py --session <id> --forget 123 --quote "<their words>"    retire a memory
-    python3 keep.py --session <id> --corrects 123 --text "<said better>" --quote "<their words>"
+    python3 keep.py --session <id> --corrects 123 [--text "<said better>"] [--state done] --quote "<their words>"
     python3 keep.py --session <id> --undo 123 [--undo 124]   take back what you kept here
 """
 
@@ -50,6 +54,14 @@ def parse(argv: list):
             body["quote"] = rest.pop(0)
         elif arg == "--source" and rest:
             body["source"] = rest.pop(0)
+        elif arg == "--in" and rest:
+            body["place"] = rest.pop(0)
+        elif arg == "--everywhere":
+            body["scope"] = "everywhere"
+        elif arg == "--risk" and rest and rest[0].isdigit():
+            body["risk"] = int(rest.pop(0))
+        elif arg in ("--title", "--state") and rest:
+            body[arg[2:]] = rest.pop(0)
         elif arg in ("--undo", "--forget") and rest and rest[0].isdigit():
             body.setdefault(arg[2:], []).append(int(rest.pop(0)))
         elif arg == "--corrects" and rest and rest[0].isdigit():
@@ -69,7 +81,12 @@ def parse(argv: list):
         else:
             return None
     if not body.get("origin_id") or not (
-        body.get("label") or body.get("text") or body.get("undo") or body.get("forget")
+        body.get("label")
+        or body.get("text")
+        or body.get("undo")
+        or body.get("forget")
+        or body.get("corrects")
+        or body.get("places")
     ):
         return None
     return body
