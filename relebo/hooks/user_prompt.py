@@ -26,6 +26,13 @@ KEEP_HOW = (
     '"…" --repo owner/name, repeated, and --chain "bigger > smaller"). What it prints is '
     "what happened."
 )
+# two sessions open in one folder share the folder's note of «the session here», and the
+# tools of one answered for the other (2026-12-01: a label kept in this session was
+# «not open», and a rule proposed here waited in the other one). The session names itself
+SESSION_HOW = (
+    "This session is %s: pass it as session in every remember, search_memories and "
+    "report_memory_issue call."
+)
 FEEDBACK_HOW = (
     "To send detail to Relebo's maintainers, run: python3 %s --session %s "
     '"<what happened, why it looks wrong, the ids>"'
@@ -97,6 +104,8 @@ def talk(payload: dict) -> None:
     context = answer.get("context") or ""
     here = Path(__file__).resolve().parent
     # Claude Code has the tools (the plugin's MCP server); Codex has the scripts
+    if _client.CLIENT_ID != "codex" and "[Relebo memory" in context:
+        parts.append(SESSION_HOW % session_id)
     if _client.CLIENT_ID == "codex":
         if SIGNALS_HEADER in context:
             parts.append(KEEP_HOW % (str(here / "keep.py"), session_id))

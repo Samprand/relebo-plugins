@@ -42,15 +42,47 @@ TOOLS = [
             "answered with confirmed (yes), drop (no) or the person's choice in said. A new "
             "place: confirmed, places (one per place: name, description, repo owner/name) and "
             "chain (names from the biggest down). drop alone leaves a label as nothing to keep. "
-            "With no label, text keeps your own words. The answer is what happened, the only "
-            "truth about what was kept."
+            "With no label, text keeps what you decide to keep yourself: say its kind (fact, "
+            "work, preference, convention, guard, or observed for what you found or did), give "
+            "quote (the person's own words, copied from their message) for all but observed, "
+            "and source (the file or the command) for what you observed. forget retires, by "
+            "number, the memories the person takes back, and corrects with text says one "
+            "better; both need quote. undo takes back, by number, what you kept in this "
+            "session. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
+            "was kept."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "label": {"type": "string", "description": "R1, R2… as listed"},
                 "text": {"type": "string"},
-                "kind": {"type": "string", "enum": ["work"]},
+                "kind": {
+                    "type": "string",
+                    "enum": ["work", "fact", "preference", "convention", "guard", "observed"],
+                },
+                "forget": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "description": "numbers of the memories the person's words retire",
+                },
+                "corrects": {
+                    "type": "integer",
+                    "description": "number of the memory the person's words say better (text)",
+                },
+                "quote": {
+                    "type": "string",
+                    "description": "the person's own words, copied from their message",
+                },
+                "source": {
+                    "type": "string",
+                    "description": "for observed: the file or the command it comes from",
+                },
+                "undo": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "description": "numbers of memories you kept in this session, to take back",
+                },
+                "session": {"type": "string", "description": "this session's id"},
                 "confirmed": {"type": "boolean"},
                 "drop": {"type": "boolean"},
                 "said": {"type": "string", "description": "the person's choice, in their words"},
@@ -84,6 +116,7 @@ TOOLS = [
             "properties": {
                 "query": {"type": "string"},
                 "workspace_id": {"type": "integer"},
+                "session": {"type": "string", "description": "this session's id"},
             },
             "required": ["query"],
         },
@@ -102,6 +135,7 @@ TOOLS = [
             "properties": {
                 "text": {"type": "string"},
                 "memory_ids": {"type": "array", "items": {"type": "integer"}},
+                "session": {"type": "string", "description": "this session's id"},
             },
             "required": ["text"],
         },
@@ -113,14 +147,18 @@ def call(name: str, arguments: dict, cwd: str) -> str:
     """One tool call carried to the engine; what comes back is what happened."""
     if not _client.identified():
         return NOT_CONNECTED
-    session = _client.session_for(cwd)
+    session = str(arguments.get("session") or "").strip() or _client.session_for(cwd)
     if name == "remember":
         if not session:
             return NO_SESSION
         body = {"origin_id": session}
-        for key in ("label", "text", "kind", "said"):
+        for key in ("label", "text", "kind", "said", "quote", "source"):
             if arguments.get(key):
                 body[key] = str(arguments[key])
+        for key in ("undo", "forget"):
+            body[key] = [int(i) for i in arguments.get(key) or []]
+        if arguments.get("corrects") is not None:
+            body["corrects"] = int(arguments["corrects"])
         for key in ("confirmed", "drop"):
             if arguments.get(key):
                 body[key] = True

@@ -92,6 +92,66 @@ class McpTest(unittest.TestCase):
         assert body["places"] == [{"name": "mpr", "description": "", "repo": "Samprand/mpr"}]
         assert body["chain"] == ["mpr", "mpr news"]
 
+    def test_the_session_the_call_names_wins_over_the_folders_note(self) -> None:
+        # two sessions open in one folder (2026-12-01): the folder's note is the other one's
+        _client.note_session("/work/relebo", "the-other-session")
+        self.rpc(
+            [
+                {
+                    "jsonrpc": "2.0",
+                    "id": 5,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remember",
+                        "arguments": {"label": "R1", "text": "x", "session": "s-mine"},
+                    },
+                }
+            ]
+        )
+        [(_, body)] = self.sent
+        assert body["origin_id"] == "s-mine" and "session" not in body
+
+    def test_remember_carries_what_the_agent_keeps_by_its_own_decision(self) -> None:
+        _client.note_session("/work/relebo", "s-77")
+        self.rpc(
+            [
+                {
+                    "jsonrpc": "2.0",
+                    "id": 6,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remember",
+                        "arguments": {
+                            "text": "El motor corre en Cloud Run.",
+                            "kind": "fact",
+                            "quote": "el motor corre en Cloud Run",
+                            "source": "ai/Dockerfile",
+                        },
+                    },
+                },
+                {
+                    "jsonrpc": "2.0",
+                    "id": 7,
+                    "method": "tools/call",
+                    "params": {"name": "remember", "arguments": {"undo": [412]}},
+                },
+                {
+                    "jsonrpc": "2.0",
+                    "id": 8,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remember",
+                        "arguments": {"forget": [7], "corrects": 9, "text": "y", "quote": "q"},
+                    },
+                },
+            ]
+        )
+        [(_, kept), (_, undone), (_, amended)] = self.sent
+        assert amended["forget"] == [7] and amended["corrects"] == 9
+        assert kept["kind"] == "fact" and kept["quote"] == "el motor corre en Cloud Run"
+        assert kept["source"] == "ai/Dockerfile" and kept["undo"] == []
+        assert undone["undo"] == [412] and undone["origin_id"] == "s-77"
+
     def test_remember_without_a_noted_session_says_so_and_sends_nothing(self) -> None:
         [reply] = self.rpc(
             [

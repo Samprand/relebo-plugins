@@ -10,7 +10,12 @@ guardar; si va a fallar, que el agente se entere»).
         [--said "<their words>"]       the person's choice (whose, where)
         [--place NAME --what "<what it is>" --repo owner/name]…   a place, repeated
         [--chain "bigger > smaller > smallest"]
-    python3 keep.py --session <id> --text "<your own words>"      with no label
+    python3 keep.py --session <id> --text "<what you decide to keep>" --kind fact|work|preference|convention|guard|observed
+        [--quote "<the person's own words>"]   for everything but what you observed
+        [--source "<file or command>"]         for what you observed
+    python3 keep.py --session <id> --forget 123 --quote "<their words>"    retire a memory
+    python3 keep.py --session <id> --corrects 123 --text "<said better>" --quote "<their words>"
+    python3 keep.py --session <id> --undo 123 [--undo 124]   take back what you kept here
 """
 
 import sys
@@ -39,6 +44,16 @@ def parse(argv: list):
             body["said"] = rest.pop(0)
         elif arg == "--work":
             body["kind"] = "work"
+        elif arg == "--kind" and rest:
+            body["kind"] = rest.pop(0)
+        elif arg == "--quote" and rest:
+            body["quote"] = rest.pop(0)
+        elif arg == "--source" and rest:
+            body["source"] = rest.pop(0)
+        elif arg in ("--undo", "--forget") and rest and rest[0].isdigit():
+            body.setdefault(arg[2:], []).append(int(rest.pop(0)))
+        elif arg == "--corrects" and rest and rest[0].isdigit():
+            body["corrects"] = int(rest.pop(0))
         elif arg == "--confirmed":
             body["confirmed"] = True
         elif arg == "--drop":
@@ -53,7 +68,9 @@ def parse(argv: list):
             body["chain"] = [n.strip() for n in rest.pop(0).split(">") if n.strip()]
         else:
             return None
-    if not body.get("origin_id") or not (body.get("label") or body.get("text")):
+    if not body.get("origin_id") or not (
+        body.get("label") or body.get("text") or body.get("undo") or body.get("forget")
+    ):
         return None
     return body
 
