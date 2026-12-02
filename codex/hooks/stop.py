@@ -15,11 +15,12 @@ EVENT = _client.STOP_EVENT
 # the stop that follows, and what the person read is this one, not the line after it
 ASKED_FILE = _client.MEMORY_DIR / "asked.json"
 SAY_OF_GIVEN = (
-    "Relebo's memory gave you these memories in full this turn and you have said nothing "
-    "of them: %s. Call remember once, with nothing else in it: used for the ones you acted "
-    "by, not_here for the ones that did not apply to this, wrong for one that is false or "
-    "out of date. One you leave out is left as it was. Then finish, without repeating "
-    "your answer."
+    "Relebo's memory stopped an action of yours in this turn by these rules and you have "
+    "said nothing of them: %s. Call remember once, with nothing else in it: used for the "
+    "ones that were right to stop it, not_here for the ones that did not apply to what you "
+    "were doing, wrong for one that is false or out of date. One you leave out is left as "
+    "it was, and if your remember tool has no such fields, say nothing. Then finish, "
+    "without repeating your answer."
 )
 
 
