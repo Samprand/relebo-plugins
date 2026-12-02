@@ -11,6 +11,16 @@ import _unread
 
 HOOK = "stop"
 EVENT = _client.STOP_EVENT
+# the answer of a turn held to ask what became of what it was given: the turn closes at
+# the stop that follows, and what the person read is this one, not the line after it
+ASKED_FILE = _client.MEMORY_DIR / "asked.json"
+SAY_OF_GIVEN = (
+    "Relebo's memory gave you these memories in full this turn and you have said nothing "
+    "of them: %s. Call remember once, with nothing else in it: used for the ones you acted "
+    "by, not_here for the ones that did not apply to this, wrong for one that is false or "
+    "out of date. One you leave out is left as it was. Then finish, without repeating "
+    "your answer."
+)
 
 
 def end(payload: dict) -> None:
@@ -39,6 +49,27 @@ def end(payload: dict) -> None:
         _client.log(HOOK + " " + _login.forget(first, origin_id))
         return
     touched = first.body if first.ok else {}
+    answer = payload.get("last_assistant_message") or ""
+    asked = _client.read_json(ASKED_FILE)
+    # a stop the hook already held is never held again: Claude Code would loop. Codex runs
+    # this hook too and has no remember tool: there the instruction is the only lever
+    if (
+        touched.get("unsaid")
+        and not payload.get("stop_hook_active")
+        and _client.CLIENT_ID == "claude-code"
+    ):
+        asked[origin_id] = answer
+        if len(asked) > 20:
+            for old in list(asked)[: len(asked) - 20]:
+                asked.pop(old, None)
+        _client.write_json(ASKED_FILE, asked)
+        _client.send_back(SAY_OF_GIVEN % ", ".join("#" + str(i) for i in touched["unsaid"]))
+        return
+    before = asked.pop(origin_id, None)
+    if before is not None:
+        _client.write_json(ASKED_FILE, asked)
+    if before and payload.get("stop_hook_active"):
+        answer = before + "\n\n" + answer
     changed = {}
     for path in touched.get("touched") or []:
         lines = _situation.changed_lines(root, path)
@@ -48,7 +79,7 @@ def end(payload: dict) -> None:
         "/memory/sessions/end",
         {
             "origin_id": origin_id,
-            "answer": payload.get("last_assistant_message") or "",
+            "answer": answer,
             "changed": changed,
             "root": str(root),
             "folder": root.name,

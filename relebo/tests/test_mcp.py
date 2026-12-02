@@ -79,7 +79,6 @@ class McpTest(unittest.TestCase):
                             "label": "R2",
                             "confirmed": True,
                             "places": [{"name": "mpr", "repo": "Samprand/mpr"}],
-                            "chain": ["mpr", "mpr news"],
                         },
                     },
                 }
@@ -90,7 +89,6 @@ class McpTest(unittest.TestCase):
         assert path == "/memory/sessions/act" and body["origin_id"] == "s-77"
         assert body["label"] == "R2" and body["confirmed"] is True
         assert body["places"] == [{"name": "mpr", "description": "", "repo": "Samprand/mpr"}]
-        assert body["chain"] == ["mpr", "mpr news"]
 
     def test_the_session_the_call_names_wins_over_the_folders_note(self) -> None:
         # two sessions open in one folder (2026-12-01): the folder's note is the other one's
@@ -151,6 +149,25 @@ class McpTest(unittest.TestCase):
         assert kept["kind"] == "fact" and kept["quote"] == "el motor corre en Cloud Run"
         assert kept["source"] == "ai/Dockerfile" and kept["undo"] == []
         assert undone["undo"] == [412] and undone["origin_id"] == "s-77"
+
+    def test_remember_carries_what_became_of_the_memories_given(self) -> None:
+        _client.note_session("/work/relebo", "s-77")
+        self.rpc(
+            [
+                {
+                    "jsonrpc": "2.0",
+                    "id": 9,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "remember",
+                        "arguments": {"used": [12], "not_here": [31], "wrong": [7]},
+                    },
+                }
+            ]
+        )
+        [(path, said)] = self.sent
+        assert path == "/memory/sessions/act" and said["origin_id"] == "s-77"
+        assert said["used"] == [12] and said["not_here"] == [31] and said["wrong"] == [7]
 
     def test_remember_without_a_noted_session_says_so_and_sends_nothing(self) -> None:
         [reply] = self.rpc(

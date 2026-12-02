@@ -36,19 +36,19 @@ TOOLS = [
         "description": (
             "Your call on a label the memory listed under «what the person's words carry» "
             "(R1, R2…). Keep a signal with text: the memory's own words, complete enough to be "
-            "read alone (kind work for a piece of work asked). A rule or a preference comes back "
+            "read alone. A rule or a preference comes back "
             "waiting for the person's yes: put it to them with the label and call again with "
             "confirmed when they say yes, or drop when they say no. A question listed there is "
             "answered with confirmed (yes), drop (no) or the person's choice in said. A new "
-            "place: confirmed, places (one per place: name, description, repo owner/name) and "
-            "chain (names from the biggest down). drop alone leaves a label as nothing to keep. "
+            "place: confirmed and places (one per place: name, description, repo owner/name). "
+            "drop alone leaves a label as nothing to keep. "
             "With no label, text keeps what you decide to keep yourself: say its kind (fact, "
-            "work, preference, convention, guard, or observed for what you found or did), give "
+            "preference, convention, guard, or observed for what you found or did), give "
             "quote (the person's own words, copied from their message) for all but observed, "
             "and source (the file or the command) for what you observed. forget retires, by "
             "number, the memories the person takes back, and corrects with text says one "
             "better; both need quote. undo takes back, by number, what you kept in this "
-            "session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects; risk (1 to 5) for a guard; title names it; state says where a piece of work stands, and with corrects moves it. kind ban is what is never done. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
+            "session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects; risk (1 to 5) for a guard; title names it. kind ban is what is never done. A request to do something now is not kept, only what stays true after it. Before you end the turn, one call with nothing else in it says what became of the memories given to you in full in it, by number: used (you acted by them), not_here (they did not apply to this), wrong (false or out of date: you are told to put it to the person); one you leave out is left as it was. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
             "was kept."
         ),
         "inputSchema": {
@@ -59,7 +59,6 @@ TOOLS = [
                 "kind": {
                     "type": "string",
                     "enum": [
-                        "work",
                         "fact",
                         "preference",
                         "convention",
@@ -85,11 +84,6 @@ TOOLS = [
                     "description": "for a guard: how much is lost if it is skipped",
                 },
                 "title": {"type": "string", "description": "a short name for the memory"},
-                "state": {
-                    "type": "string",
-                    "enum": ["idea", "planned", "doing", "on_hold", "holds", "for_now", "done"],
-                    "description": "where a piece of work stands; with corrects, moves it",
-                },
                 "forget": {
                     "type": "array",
                     "items": {"type": "integer"},
@@ -98,6 +92,22 @@ TOOLS = [
                 "corrects": {
                     "type": "integer",
                     "description": "number of the memory the person's words say better (text)",
+                },
+                "used": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "description": "numbers of the memories given in full this turn that "
+                    "you acted by",
+                },
+                "not_here": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "description": "numbers of the ones that did not apply to this",
+                },
+                "wrong": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "description": "numbers of the ones that are false or out of date",
                 },
                 "quote": {
                     "type": "string",
@@ -128,7 +138,6 @@ TOOLS = [
                         "required": ["name"],
                     },
                 },
-                "chain": {"type": "array", "items": {"type": "string"}},
             },
         },
     },
@@ -192,11 +201,10 @@ def call(name: str, arguments: dict, cwd: str) -> str:
             "place",
             "scope",
             "title",
-            "state",
         ):
             if arguments.get(key):
                 body[key] = str(arguments[key])
-        for key in ("undo", "forget"):
+        for key in ("undo", "forget", "used", "not_here", "wrong"):
             body[key] = [int(i) for i in arguments.get(key) or []]
         if arguments.get("corrects") is not None:
             body["corrects"] = int(arguments["corrects"])
@@ -214,7 +222,6 @@ def call(name: str, arguments: dict, cwd: str) -> str:
             for p in arguments.get("places") or []
             if isinstance(p, dict) and str(p.get("name") or "").strip()
         ]
-        body["chain"] = [str(c) for c in arguments.get("chain") or []]
         path = "/memory/sessions/act"
     elif name == "search_memories":
         body = {"origin_id": session, "query": str(arguments.get("query") or "")}

@@ -21,9 +21,9 @@ REPORT_HEADER = "[Relebo memory · what it did with the person's last message]"
 # script, with the session (2026-11-17: the agent keeps by its own call)
 KEEP_HOW = (
     "To keep, drop or answer a label, run: python3 %s --session %s --label R1 --text "
-    '"<the memory\'s own words>" (a piece of work: --work; the person\'s yes: --confirmed; '
+    '"<the memory\'s own words>" (the person\'s yes: --confirmed; '
     'a no or nothing to keep: --drop; their choice: --said "…"; a place: --place NAME --what '
-    '"…" --repo owner/name, repeated, and --chain "bigger > smaller"). What it prints is '
+    '"…" --repo owner/name, repeated). What it prints is '
     "what happened."
 )
 # two sessions open in one folder share the folder's note of «the session here», and the
