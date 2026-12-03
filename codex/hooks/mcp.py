@@ -48,7 +48,7 @@ TOOLS = [
             "and source (the file or the command) for what you observed. forget retires, by "
             "number, the memories the person takes back, and corrects with text says one "
             "better; both need quote. undo takes back, by number, what you kept in this "
-            "session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects; risk (1 to 5) for a guard; title names it. kind ban is what is never done. A request to do something now is not kept, only what stays true after it. Before you end the turn, one call with nothing else in it says what became of the memories given to you in full in it, by number: used (you acted by them), not_here (they did not apply to this), wrong (false or out of date: you are told to put it to the person); one you leave out is left as it was. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
+            "session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects; risk (1 to 5) for a guard; title names it. kind ban is what is never done. A request to do something now is not kept, only what stays true after it. When you acted by a memory given to you in full in this turn, or found one false or out of date, one call with nothing else in it says so before the turn ends, by number: used (you acted by them), wrong (false or out of date: you are told to put it to the person). One that was only beside the point needs no call and is left as it was; not_here is only for a rule that stopped an action it did not apply to. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
             "was kept."
         ),
         "inputSchema": {
@@ -102,7 +102,8 @@ TOOLS = [
                 "not_here": {
                     "type": "array",
                     "items": {"type": "integer"},
-                    "description": "numbers of the ones that did not apply to this",
+                    "description": "numbers of the rules that stopped an action they did not "
+                    "apply to; never for one that was only beside the point",
                 },
                 "wrong": {
                     "type": "array",
@@ -134,6 +135,11 @@ TOOLS = [
                             "name": {"type": "string"},
                             "description": {"type": "string"},
                             "repo": {"type": "string", "description": "owner/name"},
+                            "space": {
+                                "type": "string",
+                                "description": "the shared space a team's place is "
+                                "registered in, by name; left out, the person's own",
+                            },
                         },
                         "required": ["name"],
                     },
@@ -218,6 +224,7 @@ def call(name: str, arguments: dict, cwd: str) -> str:
                 "name": str(p.get("name") or ""),
                 "description": str(p.get("description") or ""),
                 "repo": str(p.get("repo") or ""),
+                "space": str(p.get("space") or ""),
             }
             for p in arguments.get("places") or []
             if isinstance(p, dict) and str(p.get("name") or "").strip()

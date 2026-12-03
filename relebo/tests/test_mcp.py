@@ -78,7 +78,9 @@ class McpTest(unittest.TestCase):
                         "arguments": {
                             "label": "R2",
                             "confirmed": True,
-                            "places": [{"name": "mpr", "repo": "Samprand/mpr"}],
+                            "places": [
+                                {"name": "mpr", "repo": "Samprand/mpr", "space": "Samprand"}
+                            ],
                         },
                     },
                 }
@@ -88,7 +90,9 @@ class McpTest(unittest.TestCase):
         [(path, body)] = self.sent
         assert path == "/memory/sessions/act" and body["origin_id"] == "s-77"
         assert body["label"] == "R2" and body["confirmed"] is True
-        assert body["places"] == [{"name": "mpr", "description": "", "repo": "Samprand/mpr"}]
+        assert body["places"] == [
+            {"name": "mpr", "description": "", "repo": "Samprand/mpr", "space": "Samprand"}
+        ]
 
     def test_the_session_the_call_names_wins_over_the_folders_note(self) -> None:
         # two sessions open in one folder (2026-12-01): the folder's note is the other one's
