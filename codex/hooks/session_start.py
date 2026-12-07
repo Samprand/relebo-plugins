@@ -11,6 +11,11 @@ SEARCH_HOW = (
     "To look through the memory by words before saying what it holds, run: python3 %s "
     '--session %s "<words>"'
 )
+# the index names «get_memory»: in Codex that call is this script
+GET_HOW = (
+    "To open in full a memory the index gives by name (get_memory), run: python3 %s "
+    "--session %s <its number>"
+)
 FEEDBACK_HOW = (
     "To send detail to Relebo's maintainers when the memory did something wrong, run: "
     'python3 %s --session %s "<what happened, why it looks wrong, the ids>"'
@@ -64,6 +69,7 @@ def arrive(payload: dict) -> None:
         # Codex has no tools of the plugin's: the scripts, told once at arrival
         parts += [
             SEARCH_HOW % (str(here / "search.py"), session_id),
+            GET_HOW % (str(here / "get.py"), session_id),
             FEEDBACK_HOW % (str(here / "feedback.py"), session_id),
             WORK_HOW % str(here / "work.py"),
         ]

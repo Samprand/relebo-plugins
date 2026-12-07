@@ -17,13 +17,16 @@ LOCAL_PLACE = "On this machine, %s is at %s."
 # to Relebo's maintainers, with this plugin's own script and this session for the trace
 SIGNALS_HEADER = "[Relebo memory · what the person's words carry, by label, in order]"
 REPORT_HEADER = "[Relebo memory · what it did with the person's last message]"
+KEEPING_HEADER = "[Relebo memory · keeping is yours]"
 # how the agent keeps, drops or answers a label of the memory's block: the plugin's own
 # script, with the session (2026-11-17: the agent keeps by its own call)
 KEEP_HOW = (
     "To keep, drop or answer a label, run: python3 %s --session %s --label R1 --text "
     '"<the memory\'s own words>" (the person\'s yes: --confirmed; '
     'a no or nothing to keep: --drop; their choice: --said "…"; a place: --place NAME --what '
-    '"…" --repo owner/name, repeated). What it prints is '
+    '"…" --repo owner/name, repeated). With no label, what you decide to keep yourself: '
+    '--text "…" --kind fact|preference|convention|guard|ban|observed, with --quote "<their '
+    'words>" or, for observed, --source "<file or command>". What it prints is '
     "what happened."
 )
 # two sessions open in one folder share the folder's note of «the session here», and the
@@ -107,7 +110,8 @@ def talk(payload: dict) -> None:
     if _client.CLIENT_ID != "codex" and "[Relebo memory" in context:
         parts.append(SESSION_HOW % session_id)
     if _client.CLIENT_ID == "codex":
-        if SIGNALS_HEADER in context:
+        # Codex has no remember tool: the script is its call, with a label or without one
+        if SIGNALS_HEADER in context or KEEPING_HEADER in context:
             parts.append(KEEP_HOW % (str(here / "keep.py"), session_id))
         if REPORT_HEADER in context:
             parts.append(FEEDBACK_HOW % (str(here / "feedback.py"), session_id))

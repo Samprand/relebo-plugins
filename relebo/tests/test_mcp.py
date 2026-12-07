@@ -50,7 +50,7 @@ class McpTest(unittest.TestCase):
         mcp.serve(stdin, stdout, cwd)
         return [json.loads(line) for line in stdout.getvalue().splitlines()]
 
-    def test_initialize_lists_the_three_tools(self) -> None:
+    def test_initialize_lists_the_memorys_tools(self) -> None:
         [init, listed] = self.rpc(
             [
                 {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
@@ -62,8 +62,21 @@ class McpTest(unittest.TestCase):
         assert [t["name"] for t in listed["result"]["tools"]] == [
             "remember",
             "search_memories",
+            "get_memory",
             "report_memory_issue",
         ]
+
+    def test_get_memory_asks_the_engine_for_the_number_the_index_gave(self) -> None:
+        _client.note_session("/work/relebo", "s-77")
+        call = {"name": "get_memory", "arguments": {"memory_id": 22}}
+        [reply] = self.rpc([{"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": call}])
+        assert self.sent == [("/memory/fetch", {"origin_id": "s-77", "memory_id": 22})]
+        assert reply["result"]["content"][0]["text"] == "guardada (hecho): x"
+
+    def test_get_memory_without_a_number_asks_nothing(self) -> None:
+        call = {"name": "get_memory", "arguments": {}}
+        [reply] = self.rpc([{"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": call}])
+        assert self.sent == [] and reply["result"]["content"][0]["text"] == mcp.NO_NUMBER
 
     def test_remember_carries_the_folders_session_and_the_fields(self) -> None:
         _client.note_session("/work/relebo", "s-77")
@@ -218,7 +231,7 @@ class McpTest(unittest.TestCase):
             {"tools": [{"name": "list_workflows", "description": "d", "input_schema": schema}]},
         )
         [listed] = self.rpc([{"jsonrpc": "2.0", "id": 8, "method": "tools/list"}])
-        assert listed["result"]["tools"][3] == {
+        assert listed["result"]["tools"][len(mcp.TOOLS)] == {
             "name": "list_workflows",
             "description": "d",
             "inputSchema": schema,
