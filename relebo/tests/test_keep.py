@@ -37,6 +37,11 @@ class KeepParsesTheCall(unittest.TestCase):
         assert keep.parse(["--session", "s1", "--label", "R1", "--work"]) is None
         assert keep.parse(["--session", "s1", "--corrects", "7", "--state", "done"]) is None
 
+    def test_a_memory_is_moved_by_its_number_to_the_place_named(self) -> None:
+        body = keep.parse(["--session", "s1", "--move", "412", "--in", "mpr news mobile"])
+        assert body["move"] == 412 and body["place"] == "mpr news mobile"
+        assert keep.parse(["--session", "s1", "--move", "esa"]) is None
+
     def test_what_became_of_the_memories_given_goes_alone_by_number(self) -> None:
         body = keep.parse(
             ["--session", "s1", "--used", "12", "--used", "31", "--not-here", "40", "--wrong", "7"]

@@ -167,6 +167,22 @@ class McpTest(unittest.TestCase):
         assert kept["source"] == "ai/Dockerfile" and kept["undo"] == []
         assert undone["undo"] == [412] and undone["origin_id"] == "s-77"
 
+    def test_remember_lists_move_and_carries_it_with_its_place(self) -> None:
+        _client.note_session("/work/relebo", "s-77")
+        call = {"name": "remember", "arguments": {"move": 412, "place": "mpr news mobile"}}
+        [listed, _] = self.rpc(
+            [
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": call},
+            ]
+        )
+        remember = listed["result"]["tools"][0]
+        assert remember["inputSchema"]["properties"]["move"]["type"] == "integer"
+        assert "move with place" in remember["description"]
+        [(path, body)] = self.sent
+        assert path == "/memory/sessions/act"
+        assert body["move"] == 412 and body["place"] == "mpr news mobile"
+
     def test_remember_carries_what_became_of_the_memories_given(self) -> None:
         _client.note_session("/work/relebo", "s-77")
         self.rpc(

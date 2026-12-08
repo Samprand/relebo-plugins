@@ -19,6 +19,8 @@ guardar; si va a fallar, que el agente se entere»).
     python3 keep.py --session <id> --forget 123 --quote "<their words>"    retire a memory
     python3 keep.py --session <id> --corrects 123 --text "<said better>" --quote "<their words>"
     python3 keep.py --session <id> --undo 123 [--undo 124]   take back what you kept here
+    python3 keep.py --session <id> --move 123 --in "<known place>"
+        a memory of the person's, or one you kept here, that belongs to another place
     python3 keep.py --session <id> [--used 123]… [--not-here 124]… [--wrong 125]…
         before the turn ends, only when you acted by a memory given in full in it, a
         rule stopped an action it did not apply to, or one is false or out of date
@@ -68,8 +70,8 @@ def parse(argv: list):
             and rest[0].isdigit()
         ):
             body.setdefault(arg[2:].replace("-", "_"), []).append(int(rest.pop(0)))
-        elif arg == "--corrects" and rest and rest[0].isdigit():
-            body["corrects"] = int(rest.pop(0))
+        elif arg in ("--corrects", "--move") and rest and rest[0].isdigit():
+            body[arg[2:]] = int(rest.pop(0))
         elif arg == "--confirmed":
             body["confirmed"] = True
         elif arg == "--drop":
@@ -90,6 +92,7 @@ def parse(argv: list):
         or body.get("undo")
         or body.get("forget")
         or body.get("corrects")
+        or body.get("move")
         or body.get("places")
         or body.get("used")
         or body.get("not_here")
