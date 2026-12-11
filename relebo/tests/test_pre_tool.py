@@ -51,7 +51,13 @@ class PreToolTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def judged(self, answer: dict) -> dict:
-        _client.post_reply = lambda path, body, timeout=0: _client.Reply(200, answer)
+        self.sent = []
+
+        def post_reply(path, body, timeout=0):
+            self.sent.append(dict(body))
+            return _client.Reply(200, answer)
+
+        _client.post_reply = post_reply
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             pre_tool.judge(self.payload)
@@ -93,6 +99,25 @@ class PreToolTest(unittest.TestCase):
         output = self.judged({"decision": "allow", "reason": "Retenida y repetida", "context": ""})
         self.assertEqual(output["permissionDecision"], "allow")
         self.assertFalse(_held.repeats("s1", held))
+
+    def test_a_command_after_a_held_one_carries_it_and_the_exact_repeat_does_not(self) -> None:
+        """2026-12-11: the gate asks whether a command is the held one written another way,
+        so every command after a hold carries it until the hold is answered; the exact repeat
+        is told by its signature and needs no words."""
+        self.judged({"decision": "hold", "reason": "- regla"})
+        self.assertNotIn("held_command", self.sent[0])
+        self.payload["tool_input"]["command"] = "git status"
+        self.judged({"decision": "allow", "reason": "juzgada", "context": ""})
+        self.assertEqual(self.sent[0]["held_command"], "pnpm run deploy")
+        self.assertFalse(self.sent[0]["repeats_held"])
+        self.payload["tool_input"]["command"] = "cd app && pnpm run deploy"
+        self.judged({"decision": "hold", "reason": "- regla"})
+        self.assertEqual(self.sent[0]["held_command"], "pnpm run deploy")
+        self.assertEqual(_held.held_command("s1"), "cd app && pnpm run deploy")
+        self.judged({"decision": "allow", "reason": "Retenida y repetida", "context": ""})
+        self.assertTrue(self.sent[0]["repeats_held"])
+        self.assertNotIn("held_command", self.sent[0])
+        self.assertEqual(_held.held_command("s1"), "")
 
     def test_a_hold_is_a_denial_to_the_agent_kept_for_the_repeat_and_a_ban_denies(self) -> None:
         output = self.judged({"decision": "hold", "reason": "- regla"})

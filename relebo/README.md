@@ -15,7 +15,7 @@ what you said, the action about to happen, what the turn changed) and the engine
 
 Nothing of Relebo needs to be installed on the device. The first session shows one line:
 
-> Relebo: to connect this device, approve code WDJB-MJHT at https://relebo.ai/device?code=WDJB-MJHT (the code lasts 15 minutes).
+> Relebo: to connect this device, approve code WDJB-MJHT at https://app.relebo.ai/device?code=WDJB-MJHT (the code lasts 15 minutes).
 
 Open that address, sign in to Relebo as always (the one-time code by email), see what is asking
 to come in ("Claude Code on your-mac") and press Approve. At your next message the session says

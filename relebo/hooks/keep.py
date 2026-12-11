@@ -24,8 +24,13 @@ guardar; si va a fallar, que el agente se entere»).
     python3 keep.py --session <id> [--used 123]… [--not-here 124]… [--wrong 125]…
         before the turn ends, only when you acted by a memory given in full in it, a
         rule stopped an action it did not apply to, or one is false or out of date
+    python3 keep.py --session <id> --questions '<json>'
+        a rule's own questions for the gate, when the answer to keeping it asks for them:
+        {"rule": 123, "does": …, "glance": …, "met": …, "variants": […], "neighbours": […],
+        "said_met": …, "said_unmet": …}
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -74,6 +79,13 @@ def parse(argv: list):
             body.setdefault(arg[2:].replace("-", "_"), []).append(int(rest.pop(0)))
         elif arg in ("--corrects", "--move") and rest and rest[0].isdigit():
             body[arg[2:]] = int(rest.pop(0))
+        elif arg == "--questions" and rest:
+            try:
+                body["questions"] = json.loads(rest.pop(0))
+            except ValueError:
+                return None
+            if not isinstance(body["questions"], dict):
+                return None
         elif arg == "--confirmed":
             body["confirmed"] = True
         elif arg == "--drop":
@@ -99,6 +111,7 @@ def parse(argv: list):
         or body.get("used")
         or body.get("not_here")
         or body.get("wrong")
+        or body.get("questions")
     ):
         return None
     return body

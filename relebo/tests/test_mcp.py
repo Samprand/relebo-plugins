@@ -107,6 +107,30 @@ class McpTest(unittest.TestCase):
             {"name": "mpr", "description": "", "repo": "Samprand/mpr", "space": "Samprand"}
         ]
 
+    def test_remember_carries_the_gate_questions_the_agent_worded(self) -> None:
+        _client.note_session("/work/relebo", "s-77")
+        worded = {
+            "rule": 7,
+            "does": "El COMANDO lanza una build.",
+            "glance": False,
+            "variants": ["make build"],
+            "neighbours": ["make test"],
+        }
+        listed, _ = self.rpc(
+            [
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {"name": "remember", "arguments": {"questions": worded}},
+                },
+            ]
+        )
+        assert "rule" in listed["result"]["tools"][0]["inputSchema"]["properties"]["questions"]["required"]
+        [(path, body)] = self.sent
+        assert path == "/memory/sessions/act" and body["questions"] == worded
+
     def test_the_session_the_call_names_wins_over_the_folders_note(self) -> None:
         # two sessions open in one folder (2026-12-01): the folder's note is the other one's
         _client.note_session("/work/relebo", "the-other-session")

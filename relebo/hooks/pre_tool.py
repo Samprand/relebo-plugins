@@ -54,6 +54,14 @@ def judge(payload: dict) -> None:
     session_id = str(payload.get("session_id") or "")
     # the same action the gate just held, sent again unchanged: the memory learns from it
     action["repeats_held"] = _held.repeats(session_id, action)
+    # a held command sent again written another way: the gate asks whether it is the same
+    held = (
+        ""
+        if action["repeats_held"] or action.get("tool") != "Bash"
+        else _held.held_command(session_id)
+    )
+    if held:
+        action["held_command"] = held
     reply = _client.post_reply("/memory/sessions/action", action, timeout=_client.GATE_TIMEOUT_S)
     if _login.refused(reply):
         # the token is gone: the person is told why, once, and this action is theirs to allow
@@ -89,7 +97,8 @@ def judge(payload: dict) -> None:
         # goes through on that judgement, and Claude Code's own guess is not consulted
         # (2026-11-08). The ground travels in the reason, so the trace says why. A held action
         # stays remembered through the allowed ones in between, until its repeat or the end
-        # of the turn (2026-11-10): the person's yes often comes after a look around
+        # of the turn (2026-11-10): the person's yes often comes after a look around, so the
+        # held command is not forgotten for a command that only carried it
         if action["repeats_held"]:
             _held.forget(session_id)
         _client.permission("allow", answer.get("reason") or "", answer.get("context") or "")

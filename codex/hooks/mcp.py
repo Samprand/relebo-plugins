@@ -51,7 +51,7 @@ TOOLS = [
             "better; with quote it is done, without it it waits under a label for the person's yes (call again with that label and confirmed). undo takes back, by number, what you kept in this "
             "session. move with place takes one memory, by number, to the known place it "
             "belongs to when it was born in another: one of the person's own or one you kept "
-            "in this session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects, workspace when it holds in every project of the place's team; risk (1 to 5) for a guard; title names it. kind ban is what is never done. In a repository of several places (a client and its product) give place always, the widest one it holds in. In places, space is the shared space a team's place is registered in, which you put to the person with the place; left out, only they see it. When the answer says what you kept is like another memory, never leave two that say the same: undo yours, or correct the older one and undo yours. When the person asks the memory to be quiet, keep nothing in that turn. A request to do something now is not kept, only what stays true after it. When you acted by a memory given to you in full in this turn, or found one false or out of date, one call with nothing else in it says so before the turn ends, by number: used (you acted by them), wrong (false or out of date: you are told to put it to the person). One that is absurd or leaves out the case in front of you is proposed said better: corrects with its number and the new text, which waits under a label for the person's yes. One that was only beside the point needs no call and is left as it was; not_here is only for a convention that stopped an action it did not apply to; a guard or a ban that did not apply is proposed said better with corrects, and the person's yes changes it. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
+            "in this session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects, workspace when it holds in every project of the place's team; risk (1 to 5) for a guard; title names it. kind ban is what is never done. In a repository of several places (a client and its product) give place always, the widest one it holds in. In places, space is the shared space a team's place is registered in, which you put to the person with the place; left out, only they see it. When the answer says what you kept is like another memory, never leave two that say the same: undo yours, or correct the older one and undo yours. When the person asks the memory to be quiet, keep nothing in that turn. A request to do something now is not kept, only what stays true after it. When you acted by a memory given to you in full in this turn, or found one false or out of date, one call with nothing else in it says so before the turn ends, by number: used (you acted by them), wrong (false or out of date: you are told to put it to the person). One that is absurd or leaves out the case in front of you is proposed said better: corrects with its number and the new text, which waits under a label for the person's yes. One that was only beside the point needs no call and is left as it was; not_here is only for a convention that stopped an action it did not apply to; a guard or a ban that did not apply is proposed said better with corrects, and the person's yes changes it. questions, alone in its call, only when the answer to keeping a rule asks for it: the rule's own questions for the gate as you word them, kept only when they pass the test that answer tells of. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
             "was kept."
         ),
         "inputSchema": {
@@ -135,6 +135,22 @@ TOOLS = [
                     "description": "numbers of memories you kept in this session, to take back",
                 },
                 "session": {"type": "string", "description": "this session's id"},
+                "questions": {
+                    "type": "object",
+                    "description": "a rule's own questions for the gate, worded by you "
+                    "when the answer to keeping it asks for them; alone in its call",
+                    "properties": {
+                        "rule": {"type": "integer", "description": "the rule's number"},
+                        "does": {"type": "string"},
+                        "glance": {"type": "boolean"},
+                        "met": {"type": "string"},
+                        "variants": {"type": "array", "items": {"type": "string"}},
+                        "neighbours": {"type": "array", "items": {"type": "string"}},
+                        "said_met": {"type": "string"},
+                        "said_unmet": {"type": "string"},
+                    },
+                    "required": ["rule", "does", "glance", "variants", "neighbours"],
+                },
                 "confirmed": {"type": "boolean"},
                 "drop": {"type": "boolean"},
                 "said": {"type": "string", "description": "the person's choice, in their words"},
@@ -247,6 +263,8 @@ def call(name: str, arguments: dict, cwd: str) -> str:
         for key in ("confirmed", "drop"):
             if arguments.get(key):
                 body[key] = True
+        if isinstance(arguments.get("questions"), dict):
+            body["questions"] = arguments["questions"]
         body["places"] = [
             {
                 "name": str(p.get("name") or ""),

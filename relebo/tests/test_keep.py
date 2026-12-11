@@ -29,6 +29,14 @@ class KeepParsesTheCall(unittest.TestCase):
             {"name": "mpr news mobile", "description": "la app", "repo": "Samprand/mpr-news-mobile"},
         ]
 
+    def test_a_rules_gate_questions_go_as_the_json_the_agent_worded(self) -> None:
+        body = keep.parse(
+            ["--session", "s1", "--questions", '{"rule": 7, "does": "El COMANDO x", "glance": false}']
+        )
+        assert body["questions"] == {"rule": 7, "does": "El COMANDO x", "glance": False}
+        assert keep.parse(["--session", "s1", "--questions", "{not json"]) is None
+        assert keep.parse(["--session", "s1", "--questions", "[1]"]) is None
+
     def test_drop_and_said(self) -> None:
         body = keep.parse(["--session", "s1", "--label", "R1", "--drop", "--said", "de Samprand"])
         assert body["drop"] is True and body["said"] == "de Samprand"
