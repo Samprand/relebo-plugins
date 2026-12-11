@@ -48,10 +48,10 @@ TOOLS = [
             "quote (the person's own words, copied from their message) for all but observed, "
             "and source (the file or the command) for what you observed. forget retires, by "
             "number, the memories the person takes back, and corrects with text says one "
-            "better; both need quote. undo takes back, by number, what you kept in this "
+            "better; with quote it is done, without it it waits under a label for the person's yes (call again with that label and confirmed). undo takes back, by number, what you kept in this "
             "session. move with place takes one memory, by number, to the known place it "
             "belongs to when it was born in another: one of the person's own or one you kept "
-            "in this session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects; risk (1 to 5) for a guard; title names it. kind ban is what is never done. In a repository of several places (a client and its product) give place always, the widest one it holds in. In places, space is the shared space a team's place is registered in, which you put to the person with the place; left out, only they see it. When the answer says what you kept is like another memory, never leave two that say the same: undo yours, or correct the older one and undo yours. When the person asks the memory to be quiet, keep nothing in that turn. A request to do something now is not kept, only what stays true after it. When you acted by a memory given to you in full in this turn, or found one false or out of date, one call with nothing else in it says so before the turn ends, by number: used (you acted by them), wrong (false or out of date: you are told to put it to the person). One that was only beside the point needs no call and is left as it was; not_here is only for a rule that stopped an action it did not apply to. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
+            "in this session. place names the known place a memory belongs to when it is not this one; scope everywhere only when the person said it holds in all their projects, workspace when it holds in every project of the place's team; risk (1 to 5) for a guard; title names it. kind ban is what is never done. In a repository of several places (a client and its product) give place always, the widest one it holds in. In places, space is the shared space a team's place is registered in, which you put to the person with the place; left out, only they see it. When the answer says what you kept is like another memory, never leave two that say the same: undo yours, or correct the older one and undo yours. When the person asks the memory to be quiet, keep nothing in that turn. A request to do something now is not kept, only what stays true after it. When you acted by a memory given to you in full in this turn, or found one false or out of date, one call with nothing else in it says so before the turn ends, by number: used (you acted by them), wrong (false or out of date: you are told to put it to the person). One that is absurd or leaves out the case in front of you is proposed said better: corrects with its number and the new text, which waits under a label for the person's yes. One that was only beside the point needs no call and is left as it was; not_here is only for a rule that stopped an action it did not apply to. session is this session's id, as the memory's block gives it. The answer is what happened, the only truth about what "
             "was kept."
         ),
         "inputSchema": {
@@ -77,8 +77,10 @@ TOOLS = [
                 },
                 "scope": {
                     "type": "string",
-                    "enum": ["everywhere"],
-                    "description": "only when the person said it holds in all their projects",
+                    "enum": ["everywhere", "workspace"],
+                    "description": "everywhere only when the person said it holds in all their "
+                    "projects; workspace when it holds in every project of the team the place "
+                    "belongs to",
                 },
                 "risk": {
                     "type": "integer",

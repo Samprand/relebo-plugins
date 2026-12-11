@@ -19,8 +19,10 @@ SAY_OF_GIVEN = (
     "said nothing of them: %s. Call remember once, with nothing else in it: used for the "
     "ones that were right to stop it, not_here for the ones that did not apply to what you "
     "were doing, wrong for one that is false or out of date. One you leave out is left as "
-    "it was, and if your remember tool has no such fields, say nothing. Then finish, "
-    "without repeating your answer."
+    "it was, and if your remember tool has no such fields, say nothing. If one is absurd "
+    "or leaves out the case you met, propose it said better in a second call, corrects "
+    "with its number and the new text, and put the label it answers to the person in a "
+    "line. Then finish, without repeating your answer."
 )
 
 

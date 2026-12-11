@@ -60,6 +60,8 @@ def parse(argv: list):
             body["place"] = rest.pop(0)
         elif arg == "--everywhere":
             body["scope"] = "everywhere"
+        elif arg == "--workspace":
+            body["scope"] = "workspace"
         elif arg == "--risk" and rest and rest[0].isdigit():
             body["risk"] = int(rest.pop(0))
         elif arg == "--title" and rest:
