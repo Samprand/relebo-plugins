@@ -223,6 +223,9 @@ def action_of(payload: dict) -> dict:
     tool_input = payload.get("tool_input") or {}
     action = {
         "origin_id": str(payload.get("session_id") or ""),
+        # a subagent shares the session's id and starts with an empty context: the memory
+        # tells apart what each one already read; empty on the session's own thread
+        "agent_id": str(payload.get("agent_id") or ""),
         "tool": tool,
         "root": str(root_of(cwd)),
         # what the command does and for what, as the agent told its harness: the first
