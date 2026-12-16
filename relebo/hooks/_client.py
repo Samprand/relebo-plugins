@@ -11,10 +11,12 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 RELEBO_DIR = Path.home() / ".relebo"
@@ -22,6 +24,12 @@ RELEBO_DIR = Path.home() / ".relebo"
 TOKEN_FILE = RELEBO_DIR / "token.json"
 # a code asked for and not yet decided: what to poll and what to show the person meanwhile
 PENDING_FILE = RELEBO_DIR / "device.json"
+# this device's id, one per plugin installed on it, made once and kept through logouts: a
+# sign-in that sends it makes the engine retire the token the last sign-in from here left, so
+# the device is listed once
+DEVICE_FILE = RELEBO_DIR / "device_id.json"
+# the shape the engine accepts (AuthServerC.DEVICE_ID_PATTERN); anything else is remade
+DEVICE_ID_SHAPE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 MEMORY_DIR = RELEBO_DIR / "memory"
 LOG_FILE = MEMORY_DIR / "hooks.log"
 PLACES_FILE = MEMORY_DIR / "places.json"
@@ -118,6 +126,21 @@ def remove(path: Path) -> None:
         path.unlink()
     except OSError:
         pass
+
+
+def device_id() -> str:
+    """This device's id, made the first time it is asked for. "" when it cannot be
+    kept: the sign-in then goes without one, as plugins before it did."""
+    kept = str(read_json(DEVICE_FILE).get("device_id") or "")
+    if DEVICE_ID_SHAPE.match(kept):
+        return kept
+    try:
+        write_json(DEVICE_FILE, {"device_id": str(uuid.uuid4())})
+    except OSError:
+        return ""
+    # two hooks making it at once: whichever write landed is the one both send
+    kept = str(read_json(DEVICE_FILE).get("device_id") or "")
+    return kept if DEVICE_ID_SHAPE.match(kept) else ""
 
 
 def token() -> str:

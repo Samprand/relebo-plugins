@@ -43,6 +43,7 @@ only runs without the memory.
 |---|---|
 | The token this device acts with, and the engine it belongs to | `~/.relebo/token.json` (mode 600) |
 | A code asked for and not yet approved | `~/.relebo/device.json` |
+| This device's id for the plugin, made once and kept through logouts: a new login from here replaces the device's earlier token instead of adding another device | `~/.relebo/device_id.json` (mode 600) |
 | Where each project is on this device | `~/.relebo/memory/places.json` |
 | The hooks' log | `~/.relebo/memory/hooks.log` |
 

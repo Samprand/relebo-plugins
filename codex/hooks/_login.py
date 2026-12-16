@@ -141,6 +141,9 @@ def begin(force: bool = False, session_id: str = "") -> str:
     if not force and session_id and denied_in(session_id):
         return ""
     asked = {"client_id": _client.CLIENT_ID, "scope": SCOPE, "host_name": platform.node()}
+    device = _client.device_id()
+    if device:
+        asked["device_id"] = device
     reply = _client.post_reply(DEVICE_CODE_PATH, asked, timeout=_client.LOGIN_TIMEOUT_S)
     if reply.error_code == INVALID_SCOPE:
         # an engine from before the work tools knows the memory alone: sign in to that, and

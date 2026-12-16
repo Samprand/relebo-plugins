@@ -51,7 +51,9 @@ class _Engine(BaseHTTPRequestHandler):
                 self._json(400, {"error": "invalid_client", "error_description": "who"})
                 return
             state["codes"] += 1
-            state["last_client"] = self._body().get("client_id")
+            asked = self._body()
+            state["last_client"] = asked.get("client_id")
+            state["last_device"] = asked.get("device_id")
             code = "WDJB-MJH" + str(state["codes"])
             self._json(
                 200,
@@ -385,6 +387,30 @@ class LoginTest(unittest.TestCase):
         os.environ["RELEBO_ENGINE_URL"] = "http://127.0.0.1:9"
         self.assertTrue(self.login.begin().startswith("Relebo: the engine at http://127.0.0.1:9 did not answer"))
         self.assertFalse(self.client.PENDING_FILE.exists())
+
+    def test_one_device_id_travels_on_every_code_and_outlives_a_logout(self) -> None:
+        self.login.begin()
+        first = _Engine.state["last_device"]
+        self.assertRegex(first, r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+        self.assertEqual(oct(self.client.DEVICE_FILE.stat().st_mode)[-3:], "600")
+        self.login.logout()
+        self.login.begin(force=True)
+        self.assertEqual(_Engine.state["codes"], 2)
+        self.assertEqual(_Engine.state["last_device"], first)
+
+    def test_a_broken_device_file_is_remade_never_sent(self) -> None:
+        self.client.write_json(self.client.DEVICE_FILE, {"device_id": "bad id; --"})
+        self.login.begin()
+        sent = _Engine.state["last_device"]
+        self.assertNotEqual(sent, "bad id; --")
+        self.assertEqual(json.loads(self.client.DEVICE_FILE.read_text())["device_id"], sent)
+
+    def test_with_no_place_to_keep_the_id_the_code_is_asked_without_one(self) -> None:
+        self.client.RELEBO_DIR.mkdir(parents=True, exist_ok=True)
+        self.client.DEVICE_FILE.mkdir()
+        self.assertEqual(self.client.device_id(), "")
+        self.assertIn("WDJB-MJH1", self.login.begin())
+        self.assertIsNone(_Engine.state["last_device"])
 
     def test_codex_client_id_travels(self) -> None:
         os.environ["RELEBO_CLIENT"] = "codex"
